@@ -1,3 +1,4 @@
 node_modules/
 *.js.map
 .displayduck-pack-cache
+test/.out.mjs

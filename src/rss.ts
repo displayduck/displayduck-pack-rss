@@ -1,6 +1,14 @@
 import { signal, Widget, type Signal, type WidgetConfigValues } from '@displayduck/base';
 import { parseFeed, type FeedEntry } from './feed-parser';
 
+// One cache per widget: the last good feed, so it shows on a launch without network.
+// Each successful fetch overwrites it, which drops items that left the feed.
+const CACHE_KEY = 'feed-cache';
+// localStorage is small and shared by all widgets: very large images are not cached.
+const MAX_CACHED_IMAGE_LENGTH = 300_000;
+
+type FeedCache = { url: string; skip: number; max: number; entries: FeedEntry[]; images: [string, string][] };
+
 type RssConfig = WidgetConfigValues & {
   url?: string;
   refreshInterval?: number;
@@ -146,7 +154,6 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
 
   private async fetchFeed(): Promise<void> {
     const targetUrl = this.lastAppliedUrl;
-    const hasExistingEntries = this.feedEntries().length > 0;
     if (!targetUrl) {
       this.updateEntries([]);
       this.errorMessageState.set('No RSS URL provided');
@@ -167,6 +174,7 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
       return;
     }
 
+    const hasExistingEntries = this.feedEntries().length > 0 || await this.restoreCache(targetUrl);
     if (!hasExistingEntries) {
       this.fetchingState.set(true);
       this.app.setLoading(true);
@@ -178,6 +186,7 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
       const entries = parseFeed(text)
         .slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
       this.updateEntries(await this.loadImages(entries));
+      void this.saveCache(targetUrl, entries);
     } catch (error) {
       this.logFeedFetchError(targetUrl, error);
       if (!hasExistingEntries) {
@@ -204,6 +213,33 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
     }));
     this.imageCache = cache; // keep only the images still in the feed
     return loaded;
+  }
+
+  private withCachedImages(entries: FeedEntry[]): FeedEntry[] {
+    return entries.map((entry) => /^https?:\/\//i.test(entry.imageUrl)
+      ? { ...entry, imageUrl: this.imageCache.get(entry.imageUrl) ?? '' }
+      : entry);
+  }
+
+  private async restoreCache(url: string): Promise<boolean> {
+    try {
+      const cache = JSON.parse((await this.storage.get(CACHE_KEY)) ?? 'null') as FeedCache | null;
+      if (!cache || cache.url !== url || cache.skip !== this.effectiveSkipItems || cache.max !== this.effectiveMaxItems
+        || !Array.isArray(cache.entries) || !cache.entries.length) {
+        return false;
+      }
+      this.imageCache = new Map(cache.images);
+      this.updateEntries(this.withCachedImages(cache.entries));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async saveCache(url: string, entries: FeedEntry[]): Promise<void> {
+    const images = [...this.imageCache].filter(([, dataUrl]) => dataUrl && dataUrl.length <= MAX_CACHED_IMAGE_LENGTH);
+    const cache: FeedCache = { url, skip: this.effectiveSkipItems, max: this.effectiveMaxItems, entries, images };
+    await this.storage.set(CACHE_KEY, JSON.stringify(cache)).catch(() => undefined);
   }
 
   private updateEntries(newEntries: FeedEntry[]): void {

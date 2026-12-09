@@ -13,9 +13,9 @@ class re {
     }, self.addEventListener("message", this.handleMessage);
   }
   call(t, e) {
-    const s = se(), n = { kind: "request", id: s, method: t, params: e };
+    const s = se(), i = { kind: "request", id: s, method: t, params: e };
     return new Promise((o, c) => {
-      this.pending.set(s, { resolve: o, reject: c }), self.postMessage(n);
+      this.pending.set(s, { resolve: o, reject: c }), self.postMessage(i);
     });
   }
   emit(t, e) {
@@ -39,8 +39,8 @@ class re {
         s(t.payload);
   }
 }
-let k = null;
-const ie = () => (k || (k = new re()), k), ne = (r) => String(r ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), z = /* @__PURE__ */ new Set(), M = (r, t) => {
+let M = null;
+const ie = () => (M || (M = new re()), M), ne = (r) => String(r ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), z = /* @__PURE__ */ new Set(), R = (r, t) => {
   try {
     return r.run(t);
   } catch (e) {
@@ -54,16 +54,16 @@ const ie = () => (k || (k = new re()), k), ne = (r) => String(r ?? "").replaceAl
       continue;
     }
     if (s.type === "expr") {
-      e += ne(M(s, t));
+      e += ne(R(s, t));
       continue;
     }
     if (s.type === "if") {
-      M(s, t) && (e += U(s.children, t));
+      R(s, t) && (e += U(s.children, t));
       continue;
     }
-    const n = M(s, t);
-    if (Array.isArray(n))
-      for (const o of n) {
+    const i = R(s, t);
+    if (Array.isArray(i))
+      for (const o of i) {
         const c = Object.create(t);
         c.__item = o, e += U(s.children, c);
       }
@@ -77,15 +77,15 @@ const ie = () => (k || (k = new re()), k), ne = (r) => String(r ?? "").replaceAl
 }, v = (r) => {
   let t = r;
   const e = /* @__PURE__ */ new Set(), s = (() => t);
-  return s._isSignal = !0, s.set = (n) => {
-    if (!Object.is(t, n)) {
-      t = n;
+  return s._isSignal = !0, s.set = (i) => {
+    if (!Object.is(t, i)) {
+      t = i;
       for (const o of e)
         o(t);
     }
-  }, s.update = (n) => {
-    s.set(n(t));
-  }, s.subscribe = (n) => (e.add(n), () => e.delete(n)), s;
+  }, s.update = (i) => {
+    s.set(i(t));
+  }, s.subscribe = (i) => (e.add(i), () => e.delete(i)), s;
 }, le = /* @__PURE__ */ new Set([
   // Worker/message-channel plumbing the RPC layer itself needs.
   "self",
@@ -199,8 +199,8 @@ ce();
 const de = (r, t) => {
   const e = [];
   for (const s of Object.keys(r)) {
-    const n = r[s];
-    oe(n) && e.push(n.subscribe(() => t()));
+    const i = r[s];
+    oe(i) && e.push(i.subscribe(() => t()));
   }
   return () => {
     for (const s of e)
@@ -214,8 +214,8 @@ const de = (r, t) => {
         return;
       if (s in e)
         return e[s];
-      const n = r[s];
-      return typeof n == "function" ? n.bind(r) : n;
+      const i = r[s];
+      return typeof i == "function" ? i.bind(r) : i;
     },
     has(e, s) {
       return typeof s != "string" ? !1 : s in e || s in r;
@@ -228,7 +228,7 @@ const de = (r, t) => {
   if (!t)
     return r;
   let e = r;
-  return e.includes(N) && (e = e.replaceAll(N, t)), e.replace(ue, (s, n) => $(t, n));
+  return e.includes(N) && (e = e.replaceAll(N, t)), e.replace(ue, (s, i) => $(t, i));
 };
 class fe {
   constructor(t, e) {
@@ -287,16 +287,16 @@ let me = class {
 };
 const pe = (r, t) => {
   const e = ie();
-  let s = null, n = {}, o = {}, c = "", m = [], w = [], u = !1, g = !1, F = () => {
+  let s = null, i = {}, o = {}, c = "", m = [], w = [], u = !1, g = !1, P = () => {
   };
   const x = /* @__PURE__ */ new Map();
-  let P = null;
-  const H = (i, a, l) => {
-    let d = x.get(i);
-    d || (d = /* @__PURE__ */ new Map(), x.set(i, d));
+  let F = null;
+  const H = (n, a, l) => {
+    let d = x.get(n);
+    d || (d = /* @__PURE__ */ new Map(), x.set(n, d));
     let f = d.get(a);
-    return f || (f = /* @__PURE__ */ new Set(), d.set(a, f), e.emit("on.register", { eventName: i, selector: a })), f.add(l), P ??= e.subscribe("dom-event", (R) => {
-      const p = R, S = x.get(p.eventName)?.get(p.selector);
+    return f || (f = /* @__PURE__ */ new Set(), d.set(a, f), e.emit("on.register", { eventName: n, selector: a })), f.add(l), F ??= e.subscribe("dom-event", (k) => {
+      const p = k, S = x.get(p.eventName)?.get(p.selector);
       if (S)
         for (const te of [...S])
           te(p);
@@ -305,85 +305,85 @@ const pe = (r, t) => {
     };
   }, E = /* @__PURE__ */ new Set();
   let _ = null;
-  const O = (i) => (E.add(i), _ ??= e.subscribe("resize", (a) => {
+  const O = (n) => (E.add(n), _ ??= e.subscribe("resize", (a) => {
     const l = a;
     for (const d of [...E])
       d(l);
   }), () => {
-    E.delete(i);
+    E.delete(n);
   }), V = {
-    fetch: (i) => e.call("network.fetch", { url: i }),
-    fetchAsDataUrl: (i) => e.call("network.fetchAsDataUrl", { url: i }),
-    checkIframeEmbeddable: (i) => e.call("app.checkIframeEmbeddable", { url: i }),
-    request: (i, a) => e.call("network.request", {
-      url: i,
+    fetch: (n) => e.call("network.fetch", { url: n }),
+    fetchAsDataUrl: (n) => e.call("network.fetchAsDataUrl", { url: n }),
+    checkIframeEmbeddable: (n) => e.call("app.checkIframeEmbeddable", { url: n }),
+    request: (n, a) => e.call("network.request", {
+      url: n,
       method: a?.method ?? "GET",
       headers: a?.headers,
       body: a?.body
     })
   }, B = {
-    get: (i) => e.call("storage.get", { key: i }),
-    set: (i, a) => e.call("storage.set", { key: i, value: a }),
-    remove: (i) => e.call("storage.remove", { key: i })
+    get: (n) => e.call("storage.get", { key: n }),
+    set: (n, a) => e.call("storage.set", { key: n, value: a }),
+    remove: (n) => e.call("storage.remove", { key: n })
   }, I = /* @__PURE__ */ new Map();
   let D = null;
   const G = {
-    playHls: (i) => e.call("media.playHls", { url: i }),
+    playHls: (n) => e.call("media.playHls", { url: n }),
     stop: () => e.call("media.stop"),
-    setVolume: (i) => e.call("media.setVolume", { volume: i }),
-    setMuted: (i) => e.call("media.setMuted", { muted: i }),
-    on: (i, a) => {
-      let l = I.get(i);
-      return l || (l = /* @__PURE__ */ new Set(), I.set(i, l)), l.add(a), D ??= e.subscribe("media-event", (d) => {
-        const { eventName: f, detail: R } = d, p = I.get(f);
+    setVolume: (n) => e.call("media.setVolume", { volume: n }),
+    setMuted: (n) => e.call("media.setMuted", { muted: n }),
+    on: (n, a) => {
+      let l = I.get(n);
+      return l || (l = /* @__PURE__ */ new Set(), I.set(n, l)), l.add(a), D ??= e.subscribe("media-event", (d) => {
+        const { eventName: f, detail: k } = d, p = I.get(f);
         if (p)
           for (const S of [...p])
-            S(R);
+            S(k);
       }), () => {
         l?.delete(a);
       };
     }
   }, K = {
-    listDevices: (i) => e.call("audio.listDevices", { vendor: i }),
-    setVolume: (i, a, l) => e.call("audio.setVolume", { vendor: i, deviceId: a, volumePercent: l }),
-    setMuted: (i, a, l) => e.call("audio.setMuted", { vendor: i, deviceId: a, muted: l })
+    listDevices: (n) => e.call("audio.listDevices", { vendor: n }),
+    setVolume: (n, a, l) => e.call("audio.setVolume", { vendor: n, deviceId: a, volumePercent: l }),
+    setMuted: (n, a, l) => e.call("audio.setMuted", { vendor: n, deviceId: a, muted: l })
   };
   let L = null, y = null;
   const Z = {
-    subscribe: (i, a) => (y = a, L ??= e.subscribe("metrics-update", (l) => {
+    subscribe: (n, a) => (y = a, L ??= e.subscribe("metrics-update", (l) => {
       y?.(l);
-    }), e.call("metrics.subscribe", { intervalMs: i }), () => {
+    }), e.call("metrics.subscribe", { intervalMs: n }), () => {
       y = null, e.call("metrics.unsubscribe").catch(() => {
       });
     })
   }, J = {
-    has: (i) => m.includes(i),
+    has: (n) => m.includes(n),
     get requested() {
       return w;
     }
   }, X = {
-    setLoading: (i) => e.emit("app.setLoading", { loading: i }),
+    setLoading: (n) => e.emit("app.setLoading", { loading: n }),
     focusView: () => e.call("app.focusView"),
-    setRequireFocus: (i) => e.call("app.setRequireFocus", { required: i }),
+    setRequireFocus: (n) => e.call("app.setRequireFocus", { required: n }),
     isViewFocused: () => e.call("app.isViewFocused"),
-    switchView: (i) => e.call("app.switchView", { viewNumber: i })
+    switchView: (n) => e.call("app.switchView", { viewNumber: n })
   }, Q = {
-    query: (i) => new fe(e, i)
+    query: (n) => new fe(e, n)
   }, Y = {
-    resolve: (i) => $(c, i)
+    resolve: (n) => $(c, n)
   }, A = () => {
     if (u = !1, !s || g)
       return;
-    const i = he(s, n), a = j(ae(t.template, i), c), l = j(t.styles, c);
+    const n = he(s, i), a = j(ae(t.template, n), c), l = j(t.styles, c);
     e.emit("render", { html: a, styles: l }), s.afterRender?.();
   }, ee = () => {
     u || g || (u = !0, queueMicrotask(() => {
       !g && u && A();
     }));
   };
-  e.subscribe("init", (i) => {
-    const a = i;
-    n = a.payload ?? {}, o = a.config ?? {}, c = a.assetsBaseUrl ?? "", m = a.grantedPermissions ?? [], w = a.requestedPermissions ?? [], s = new r(), s._attach({
+  e.subscribe("init", (n) => {
+    const a = n;
+    i = a.payload ?? {}, o = a.config ?? {}, c = a.assetsBaseUrl ?? "", m = a.grantedPermissions ?? [], w = a.requestedPermissions ?? [], s = new r(), s._attach({
       dom: Q,
       assets: Y,
       network: V,
@@ -394,15 +394,15 @@ const pe = (r, t) => {
       permissions: J,
       app: X,
       getConfig: () => o,
-      getPayload: () => n,
+      getPayload: () => i,
       onRegister: H,
       onResizeRegister: O
-    }), F = de(s, ee), s.onInit?.(), A();
-  }), e.subscribe("payload-update", (i) => {
-    const a = i;
-    n = a.payload ?? {}, o = a.config ?? {}, s?.onUpdate?.(n), A();
+    }), P = de(s, ee), s.onInit?.(), A();
+  }), e.subscribe("payload-update", (n) => {
+    const a = n;
+    i = a.payload ?? {}, o = a.config ?? {}, s?.onUpdate?.(i), A();
   }), e.subscribe("destroy", () => {
-    g = !0, u = !1, F(), P?.(), _?.(), D?.(), L?.(), y && (y = null, e.call("metrics.unsubscribe").catch(() => {
+    g = !0, u = !1, P(), F?.(), _?.(), D?.(), L?.(), y && (y = null, e.call("metrics.unsubscribe").catch(() => {
     })), s?.onDestroy?.();
   }), e.emit("ready");
 }, ge = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }, q = (r) => r.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (t, e) => {
@@ -412,30 +412,30 @@ const pe = (r, t) => {
   return s > 0 && s <= 1114111 ? String.fromCodePoint(s) : t;
 }), b = (r, t) => (r.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}\\s*>`, "i"))?.[1] ?? "").split(/(<!\[CDATA\[[\s\S]*?\]\]>)/).map((s) => s.startsWith("<![CDATA[") ? s.slice(9, -3) : q(s)).join("").trim(), T = (r, t) => q(r.match(new RegExp(`\\s${t}\\s*=\\s*(["'])([\\s\\S]*?)\\1`, "i"))?.[2] ?? "").trim(), C = (r, t, e) => {
   for (const [s] of r.matchAll(new RegExp(`<(?:\\w+:)?${t}\\s[^>]*>`, "gi"))) {
-    const n = T(s, e);
-    if (n)
-      return n;
+    const i = T(s, e);
+    if (i)
+      return i;
   }
   return "";
 }, ye = (r, t) => {
-  const e = r.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""), s = [...e.matchAll(/<enclosure\s[^>]*>/gi)].map(([n]) => n).find((n) => T(n, "type").toLowerCase().startsWith("image/"));
+  const e = r.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""), s = [...e.matchAll(/<enclosure\s[^>]*>/gi)].map(([i]) => i).find((i) => T(i, "type").toLowerCase().startsWith("image/"));
   return C(e, "content", "url") || C(e, "thumbnail", "url") || C(e, "image", "href") || (s ? T(s, "url") : "") || (t.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? "");
 }, ve = (r) => {
   const t = /<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi, e = b(r.replace(t, "").match(/<image(?:\s[^>]*)?>[\s\S]*?<\/image\s*>/i)?.[0] ?? "", "url");
   return (r.match(t) ?? []).map((s) => {
-    const n = b(s, "description");
+    const i = b(s, "description");
     return {
       title: b(s, "title"),
       link: b(s, "link"),
-      description: n,
+      description: i,
       pubDate: b(s, "pubDate"),
-      imageUrl: ye(s, n) || e
+      imageUrl: ye(s, i) || e
     };
   });
 };
 let be = class extends me {
   constructor() {
-    super(), this.refreshTimerId = null, this.lastAppliedUrl = "", this.lastAppliedInterval = 0, this.lastAppliedMaxItems = 5, this.lastAppliedSkipItems = 0, this.effectiveInterval = 0, this.effectiveMaxItems = 5, this.effectiveSkipItems = 0, this.shadows = v(!1), this.alignment = v("left"), this.feedEntriesState = v([]), this.errorMessageState = v(null), this.fetchingState = v(!1), this.feedEntries = this.feedEntriesState, this.errorMessage = this.errorMessageState, this.fetching = this.fetchingState;
+    super(), this.refreshTimerId = null, this.lastAppliedUrl = "", this.lastAppliedInterval = 0, this.lastAppliedMaxItems = 5, this.lastAppliedSkipItems = 0, this.effectiveInterval = 0, this.effectiveMaxItems = 5, this.effectiveSkipItems = 0, this.shadows = v(!1), this.alignment = v("left"), this.feedEntriesState = v([]), this.errorMessageState = v(null), this.fetchingState = v(!1), this.imageCache = /* @__PURE__ */ new Map(), this.feedEntries = this.feedEntriesState, this.errorMessage = this.errorMessageState, this.fetching = this.fetchingState;
   }
   onInit() {
     this.applyInputs();
@@ -471,7 +471,7 @@ let be = class extends me {
     return this.config[t] ?? e;
   }
   applyInputs() {
-    const t = String(this.getConfig("url", "") ?? "").trim(), e = Number(this.getConfig("refreshInterval", 0)), s = Number.isFinite(e) ? Math.max(0, Math.floor(e)) : 0, n = Number(this.getConfig("maxItems", 5)), o = Number.isFinite(n) ? Math.max(1, Math.min(5, Math.floor(n))) : 5, c = Number(this.getConfig("skipItems", 0)), m = Number.isFinite(c) ? Math.max(0, Math.floor(c)) : 0, w = !!this.getConfig("shadow", !1), u = String(this.getConfig("alignment", "left"));
+    const t = String(this.getConfig("url", "") ?? "").trim(), e = Number(this.getConfig("refreshInterval", 0)), s = Number.isFinite(e) ? Math.max(0, Math.floor(e)) : 0, i = Number(this.getConfig("maxItems", 5)), o = Number.isFinite(i) ? Math.max(1, Math.min(5, Math.floor(i))) : 5, c = Number(this.getConfig("skipItems", 0)), m = Number.isFinite(c) ? Math.max(0, Math.floor(c)) : 0, w = !!this.getConfig("shadow", !1), u = String(this.getConfig("alignment", "left"));
     this.shadows.set(w), this.alignment.set(u), (t !== this.lastAppliedUrl || s !== this.lastAppliedInterval || o !== this.lastAppliedMaxItems || m !== this.lastAppliedSkipItems) && (this.lastAppliedUrl = t, this.lastAppliedInterval = s, this.lastAppliedMaxItems = o, this.lastAppliedSkipItems = m, this.effectiveInterval = s, this.effectiveMaxItems = o, this.effectiveSkipItems = m, this.configureRefreshTimer(), this.fetchFeed());
   }
   configureRefreshTimer() {
@@ -500,13 +500,23 @@ let be = class extends me {
     }
     e || (this.fetchingState.set(!0), this.app.setLoading(!0)), this.errorMessageState.set(null);
     try {
-      const s = await this.network.fetch(t), n = ve(s).slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
-      this.updateEntries(n);
+      const s = await this.network.fetch(t), i = ve(s).slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
+      this.updateEntries(await this.loadImages(i));
     } catch (s) {
       this.logFeedFetchError(t, s), e || (this.updateEntries([]), this.errorMessageState.set(this.buildUserFacingFetchError(s)));
     } finally {
       this.fetchingState.set(!1), this.app.setLoading(!1);
     }
+  }
+  async loadImages(t) {
+    const e = /* @__PURE__ */ new Map(), s = await Promise.all(t.map(async (i) => {
+      const o = i.imageUrl;
+      if (!/^https?:\/\//i.test(o))
+        return i;
+      const c = e.get(o) ?? (this.imageCache.get(o) || await this.network.fetchAsDataUrl(o).catch(() => ""));
+      return e.set(o, c), { ...i, imageUrl: c };
+    }));
+    return this.imageCache = e, s;
   }
   updateEntries(t) {
     this.areEntriesEqual(this.feedEntries(), t) || this.feedEntriesState.set(t);
@@ -515,8 +525,8 @@ let be = class extends me {
     if (t.length !== e.length)
       return !1;
     for (let s = 0; s < t.length; s += 1) {
-      const n = t[s], o = e[s];
-      if (n.title !== o.title || n.link !== o.link || n.description !== o.description || n.pubDate !== o.pubDate || n.imageUrl !== o.imageUrl)
+      const i = t[s], o = e[s];
+      if (i.title !== o.title || i.link !== o.link || i.description !== o.description || i.pubDate !== o.pubDate || i.imageUrl !== o.imageUrl)
         return !1;
     }
     return !0;
@@ -544,9 +554,9 @@ let be = class extends me {
     const e = "Failed to fetch RSS feed", s = t instanceof Error ? t.message : typeof t == "string" ? t : "";
     if (!s)
       return e;
-    const n = s.match(/\((\d{3}\s+[^)]+)\)/);
-    if (n?.[1])
-      return `${e} (${n[1].trim()})`;
+    const i = s.match(/\((\d{3}\s+[^)]+)\)/);
+    if (i?.[1])
+      return `${e} (${i[1].trim()})`;
     const o = s.match(/\bHTTP\s+(\d{3}(?:\s+[A-Za-z][A-Za-z\s-]*)?)/i);
     return o?.[1] ? `${e} (${o[1].trim()})` : e;
   }

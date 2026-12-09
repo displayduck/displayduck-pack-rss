@@ -29,6 +29,8 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
   private readonly feedEntriesState = signal<FeedEntry[]>([]);
   private readonly errorMessageState = signal<string | null>(null);
   private readonly fetchingState = signal(false);
+  // Remote image URL -> data URL. The app's CSP blocks remote images, so they go through the network permission.
+  private imageCache = new Map<string, string>();
 
   public constructor() {
     super();
@@ -175,7 +177,7 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
       const text = await this.network.fetch(targetUrl);
       const entries = parseFeed(text)
         .slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
-      this.updateEntries(entries);
+      this.updateEntries(await this.loadImages(entries));
     } catch (error) {
       this.logFeedFetchError(targetUrl, error);
       if (!hasExistingEntries) {
@@ -186,6 +188,22 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
       this.fetchingState.set(false);
       this.app.setLoading(false);
     }
+  }
+
+  private async loadImages(entries: FeedEntry[]): Promise<FeedEntry[]> {
+    const cache = new Map<string, string>();
+    const loaded = await Promise.all(entries.map(async (entry) => {
+      const url = entry.imageUrl;
+      if (!/^https?:\/\//i.test(url)) {
+        return entry;
+      }
+      const dataUrl = cache.get(url)
+        ?? (this.imageCache.get(url) || await this.network.fetchAsDataUrl(url).catch(() => ''));
+      cache.set(url, dataUrl);
+      return { ...entry, imageUrl: dataUrl };
+    }));
+    this.imageCache = cache; // keep only the images still in the feed
+    return loaded;
   }
 
   private updateEntries(newEntries: FeedEntry[]): void {

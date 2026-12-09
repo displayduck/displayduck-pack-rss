@@ -1,12 +1,5 @@
 import { signal, Widget, type Signal, type WidgetConfigValues } from '@displayduck/base';
-
-type FeedEntry = {
-  title: string;
-  link: string;
-  description: string;
-  pubDate: string;
-  imageUrl: string;
-};
+import { parseFeed, type FeedEntry } from './feed-parser';
 
 type RssConfig = WidgetConfigValues & {
   url?: string;
@@ -180,20 +173,7 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
 
     try {
       const text = await this.network.fetch(targetUrl);
-      const parser = new DOMParser();
-      const xml = parser.parseFromString(text, 'text/xml');
-      const channelImageUrl =
-        xml.querySelector('channel > image > url')?.textContent?.trim() ?? '';
-      const items = xml.querySelectorAll('item');
-      const entries = Array.from(items)
-        .map((item) => {
-          const title = item.querySelector('title')?.textContent || '';
-          const link = item.querySelector('link')?.textContent || '';
-          const description = item.querySelector('description')?.textContent || '';
-          const pubDate = item.querySelector('pubDate')?.textContent || '';
-          const imageUrl = this.extractItemImageUrl(item, description) || channelImageUrl;
-          return { title, link, description, pubDate, imageUrl };
-        })
+      const entries = parseFeed(text)
         .slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
       this.updateEntries(entries);
     } catch (error) {
@@ -283,37 +263,4 @@ export class DisplayDuckWidget extends Widget<RssConfig> {
     return base;
   }
 
-  private extractItemImageUrl(item: Element, description: string): string {
-    const mediaContent = item.querySelector('media\\:content[url], content[url]');
-    const mediaContentUrl = mediaContent?.getAttribute('url')?.trim();
-    if (mediaContentUrl) {
-      return mediaContentUrl;
-    }
-
-    const mediaThumb = item.querySelector('media\\:thumbnail[url], thumbnail[url]');
-    const mediaThumbUrl = mediaThumb?.getAttribute('url')?.trim();
-    if (mediaThumbUrl) {
-      return mediaThumbUrl;
-    }
-
-    const itunesImage = item.querySelector('itunes\\:image[href], image[href]');
-    const itunesImageHref = itunesImage?.getAttribute('href')?.trim();
-    if (itunesImageHref) {
-      return itunesImageHref;
-    }
-
-    const enclosure = item.querySelector('enclosure[url][type]');
-    const enclosureUrl = enclosure?.getAttribute('url')?.trim() ?? '';
-    const enclosureType = enclosure?.getAttribute('type')?.toLowerCase() ?? '';
-    if (enclosureUrl && enclosureType.startsWith('image/')) {
-      return enclosureUrl;
-    }
-
-    const descriptionImageMatch = description.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (descriptionImageMatch?.[1]) {
-      return descriptionImageMatch[1];
-    }
-
-    return '';
-  }
 }

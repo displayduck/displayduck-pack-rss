@@ -1,92 +1,92 @@
-const Q = () => typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-class Y {
+const se = () => typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+class re {
   constructor() {
-    this.pending = /* @__PURE__ */ new Map(), this.subscribers = /* @__PURE__ */ new Map(), this.handleMessage = (e) => {
-      const t = e.data;
-      if (!(!t || typeof t != "object")) {
-        if (t.kind === "response") {
-          this.handleResponse(t);
+    this.pending = /* @__PURE__ */ new Map(), this.subscribers = /* @__PURE__ */ new Map(), this.handleMessage = (t) => {
+      const e = t.data;
+      if (!(!e || typeof e != "object")) {
+        if (e.kind === "response") {
+          this.handleResponse(e);
           return;
         }
-        t.kind === "push" && this.handlePush(t);
+        e.kind === "push" && this.handlePush(e);
       }
     }, self.addEventListener("message", this.handleMessage);
   }
-  call(e, t) {
-    const s = Q(), n = { kind: "request", id: s, method: e, params: t };
+  call(t, e) {
+    const s = se(), n = { kind: "request", id: s, method: t, params: e };
     return new Promise((o, c) => {
       this.pending.set(s, { resolve: o, reject: c }), self.postMessage(n);
     });
   }
-  emit(e, t) {
-    const s = { kind: "event", method: e, params: t };
+  emit(t, e) {
+    const s = { kind: "event", method: t, params: e };
     self.postMessage(s);
   }
-  subscribe(e, t) {
-    let s = this.subscribers.get(e);
-    return s || (s = /* @__PURE__ */ new Set(), this.subscribers.set(e, s)), s.add(t), () => {
-      s?.delete(t);
+  subscribe(t, e) {
+    let s = this.subscribers.get(t);
+    return s || (s = /* @__PURE__ */ new Set(), this.subscribers.set(t, s)), s.add(e), () => {
+      s?.delete(e);
     };
   }
-  handleResponse(e) {
-    const t = this.pending.get(e.id);
-    t && (this.pending.delete(e.id), e.ok ? t.resolve(e.result) : t.reject(new Error(e.error ?? "RPC call failed.")));
+  handleResponse(t) {
+    const e = this.pending.get(t.id);
+    e && (this.pending.delete(t.id), t.ok ? e.resolve(t.result) : e.reject(new Error(t.error ?? "RPC call failed.")));
   }
-  handlePush(e) {
-    const t = this.subscribers.get(e.channel);
-    if (t?.size)
-      for (const s of [...t])
-        s(e.payload);
+  handlePush(t) {
+    const e = this.subscribers.get(t.channel);
+    if (e?.size)
+      for (const s of [...e])
+        s(t.payload);
   }
 }
-let U = null;
-const ee = () => (U || (U = new Y()), U), te = (r) => String(r ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), D = /* @__PURE__ */ new Set(), C = (r, e) => {
+let k = null;
+const ie = () => (k || (k = new re()), k), ne = (r) => String(r ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), z = /* @__PURE__ */ new Set(), M = (r, t) => {
   try {
-    return r.run(e);
-  } catch (t) {
-    return D.has(r.source) || (D.add(r.source), console.warn(`[DisplayDuck] Template expression failed: {{ ${r.source} }}`, t)), "";
+    return r.run(t);
+  } catch (e) {
+    return z.has(r.source) || (z.add(r.source), console.warn(`[DisplayDuck] Template expression failed: {{ ${r.source} }}`, e)), "";
   }
-}, T = (r, e) => {
-  let t = "";
+}, U = (r, t) => {
+  let e = "";
   for (const s of r) {
     if (s.type === "text") {
-      t += s.value;
+      e += s.value;
       continue;
     }
     if (s.type === "expr") {
-      t += te(C(s, e));
+      e += ne(M(s, t));
       continue;
     }
     if (s.type === "if") {
-      C(s, e) && (t += T(s.children, e));
+      M(s, t) && (e += U(s.children, t));
       continue;
     }
-    const n = C(s, e);
+    const n = M(s, t);
     if (Array.isArray(n))
       for (const o of n) {
-        const c = Object.create(e);
-        c.__item = o, t += T(s.children, c);
+        const c = Object.create(t);
+        c.__item = o, e += U(s.children, c);
       }
   }
-  return t;
-}, se = (r, e) => T(r, e), re = (r) => {
+  return e;
+}, ae = (r, t) => U(r, t), oe = (r) => {
   if (typeof r != "function")
     return !1;
-  const e = r;
-  return e._isSignal === !0 && typeof e.set == "function" && typeof e.subscribe == "function";
-}, w = (r) => {
-  let e = r;
-  const t = /* @__PURE__ */ new Set(), s = (() => e);
+  const t = r;
+  return t._isSignal === !0 && typeof t.set == "function" && typeof t.subscribe == "function";
+}, v = (r) => {
+  let t = r;
+  const e = /* @__PURE__ */ new Set(), s = (() => t);
   return s._isSignal = !0, s.set = (n) => {
-    if (!Object.is(e, n)) {
-      e = n;
-      for (const o of t)
-        o(e);
+    if (!Object.is(t, n)) {
+      t = n;
+      for (const o of e)
+        o(t);
     }
   }, s.update = (n) => {
-    s.set(n(e));
-  }, s.subscribe = (n) => (t.add(n), () => t.delete(n)), s;
-}, ie = /* @__PURE__ */ new Set([
+    s.set(n(t));
+  }, s.subscribe = (n) => (e.add(n), () => e.delete(n)), s;
+}, le = /* @__PURE__ */ new Set([
   // Worker/message-channel plumbing the RPC layer itself needs.
   "self",
   "postMessage",
@@ -186,80 +186,80 @@ const ee = () => (U || (U = new Y()), U), te = (r) => String(r ?? "").replaceAll
   "decodeURIComponent",
   "encodeURI",
   "decodeURI"
-]), ne = () => {
+]), ce = () => {
   const r = self;
-  for (const e of Object.getOwnPropertyNames(r))
-    if (!ie.has(e))
+  for (const t of Object.getOwnPropertyNames(r))
+    if (!le.has(t))
       try {
-        delete r[e];
+        delete r[t];
       } catch {
       }
 };
-ne();
-const ae = (r, e) => {
-  const t = [];
+ce();
+const de = (r, t) => {
+  const e = [];
   for (const s of Object.keys(r)) {
     const n = r[s];
-    re(n) && t.push(n.subscribe(() => e()));
+    oe(n) && e.push(n.subscribe(() => t()));
   }
   return () => {
-    for (const s of t)
+    for (const s of e)
       s();
   };
-}, oe = (r, e) => new Proxy(
-  { payload: e },
+}, he = (r, t) => new Proxy(
+  { payload: t },
   {
-    get(t, s) {
+    get(e, s) {
       if (typeof s != "string")
         return;
-      if (s in t)
-        return t[s];
+      if (s in e)
+        return e[s];
       const n = r[s];
       return typeof n == "function" ? n.bind(r) : n;
     },
-    has(t, s) {
-      return typeof s != "string" ? !1 : s in t || s in r;
+    has(e, s) {
+      return typeof s != "string" ? !1 : s in e || s in r;
     }
   }
-), q = "{{ASSETS}}", le = /\{\{pack-install-path\}\}\/([^"')\s]+)/g, z = (r, e) => {
-  const t = e.trim().replace(/^\.\/+/, "").replace(/^\/+/, "");
-  return !r || !t ? e : `${r.replace(/\/+$/, "")}/${t}`;
-}, L = (r, e) => {
-  if (!e)
+), N = "{{ASSETS}}", ue = /\{\{pack-install-path\}\}\/([^"')\s]+)/g, $ = (r, t) => {
+  const e = t.trim().replace(/^\.\/+/, "").replace(/^\/+/, "");
+  return !r || !e ? t : `${r.replace(/\/+$/, "")}/${e}`;
+}, j = (r, t) => {
+  if (!t)
     return r;
-  let t = r;
-  return t.includes(q) && (t = t.replaceAll(q, e)), t.replace(le, (s, n) => z(e, n));
+  let e = r;
+  return e.includes(N) && (e = e.replaceAll(N, t)), e.replace(ue, (s, n) => $(t, n));
 };
-class ce {
-  constructor(e, t) {
-    this.rpc = e, this.selector = t;
+class fe {
+  constructor(t, e) {
+    this.rpc = t, this.selector = e;
   }
-  setText(e) {
-    this.rpc.emit("dom.setText", { selector: this.selector, text: e });
+  setText(t) {
+    this.rpc.emit("dom.setText", { selector: this.selector, text: t });
   }
-  setAttribute(e, t) {
-    this.rpc.emit("dom.setAttribute", { selector: this.selector, name: e, value: t });
+  setAttribute(t, e) {
+    this.rpc.emit("dom.setAttribute", { selector: this.selector, name: t, value: e });
   }
-  removeAttribute(e) {
-    this.rpc.emit("dom.removeAttribute", { selector: this.selector, name: e });
+  removeAttribute(t) {
+    this.rpc.emit("dom.removeAttribute", { selector: this.selector, name: t });
   }
-  setStyle(e, t) {
-    this.rpc.emit("dom.setStyle", { selector: this.selector, property: e, value: t });
+  setStyle(t, e) {
+    this.rpc.emit("dom.setStyle", { selector: this.selector, property: t, value: e });
   }
-  addClass(...e) {
-    this.rpc.emit("dom.addClass", { selector: this.selector, names: e });
+  addClass(...t) {
+    this.rpc.emit("dom.addClass", { selector: this.selector, names: t });
   }
-  removeClass(...e) {
-    this.rpc.emit("dom.removeClass", { selector: this.selector, names: e });
+  removeClass(...t) {
+    this.rpc.emit("dom.removeClass", { selector: this.selector, names: t });
   }
-  toggleClass(e, t) {
-    this.rpc.emit("dom.toggleClass", { selector: this.selector, name: e, on: t });
+  toggleClass(t, e) {
+    this.rpc.emit("dom.toggleClass", { selector: this.selector, name: t, on: e });
   }
   async getRect() {
     return this.rpc.call("dom.getRect", { selector: this.selector });
   }
 }
-let de = class {
+let me = class {
   get config() {
     return this._getConfig();
   }
@@ -271,144 +271,171 @@ let de = class {
   get payload() {
     return this._getPayload();
   }
-  on(e, t, s) {
-    return this._onRegister(e, t, s);
+  on(t, e, s) {
+    return this._onRegister(t, e, s);
   }
   /** Pushed by the host's real ResizeObserver on the mount element -- a
    * worker can't do a synchronous getBoundingClientRect() read cheaply
    * (every read would be a round-trip), so this is push, not pull. */
-  onResize(e) {
-    return this._onResizeRegister(e);
+  onResize(t) {
+    return this._onResizeRegister(t);
   }
   /** Internal: called once by createWidgetClass() right after construction. */
-  _attach(e) {
-    this.dom = e.dom, this.assets = e.assets, this.network = e.network, this.media = e.media, this.audio = e.audio, this.metrics = e.metrics, this.storage = e.storage, this.permissions = e.permissions, this.app = e.app, this._getConfig = e.getConfig, this._getPayload = e.getPayload, this._onRegister = e.onRegister, this._onResizeRegister = e.onResizeRegister;
+  _attach(t) {
+    this.dom = t.dom, this.assets = t.assets, this.network = t.network, this.media = t.media, this.audio = t.audio, this.metrics = t.metrics, this.storage = t.storage, this.permissions = t.permissions, this.app = t.app, this._getConfig = t.getConfig, this._getPayload = t.getPayload, this._onRegister = t.onRegister, this._onResizeRegister = t.onResizeRegister;
   }
 };
-const he = (r, e) => {
-  const t = ee();
-  let s = null, n = {}, o = {}, c = "", u = [], f = [], d = !1, h = !1, b = () => {
+const pe = (r, t) => {
+  const e = ie();
+  let s = null, n = {}, o = {}, c = "", m = [], w = [], u = !1, g = !1, F = () => {
   };
-  const m = /* @__PURE__ */ new Map();
-  let x = null;
-  const E = (i, a, l) => {
-    let p = m.get(i);
-    p || (p = /* @__PURE__ */ new Map(), m.set(i, p));
-    let y = p.get(a);
-    return y || (y = /* @__PURE__ */ new Set(), p.set(a, y), t.emit("on.register", { eventName: i, selector: a })), y.add(l), x ??= t.subscribe("dom-event", (R) => {
-      const v = R, I = m.get(v.eventName)?.get(v.selector);
-      if (I)
-        for (const X of [...I])
-          X(v);
+  const x = /* @__PURE__ */ new Map();
+  let P = null;
+  const H = (i, a, l) => {
+    let d = x.get(i);
+    d || (d = /* @__PURE__ */ new Map(), x.set(i, d));
+    let f = d.get(a);
+    return f || (f = /* @__PURE__ */ new Set(), d.set(a, f), e.emit("on.register", { eventName: i, selector: a })), f.add(l), P ??= e.subscribe("dom-event", (R) => {
+      const p = R, S = x.get(p.eventName)?.get(p.selector);
+      if (S)
+        for (const te of [...S])
+          te(p);
     }), () => {
-      y?.delete(l);
+      f?.delete(l);
     };
-  }, A = /* @__PURE__ */ new Set();
-  let F = null;
-  const j = (i) => (A.add(i), F ??= t.subscribe("resize", (a) => {
+  }, E = /* @__PURE__ */ new Set();
+  let _ = null;
+  const O = (i) => (E.add(i), _ ??= e.subscribe("resize", (a) => {
     const l = a;
-    for (const p of [...A])
-      p(l);
+    for (const d of [...E])
+      d(l);
   }), () => {
-    A.delete(i);
-  }), H = {
-    fetch: (i) => t.call("network.fetch", { url: i }),
-    fetchAsDataUrl: (i) => t.call("network.fetchAsDataUrl", { url: i }),
-    checkIframeEmbeddable: (i) => t.call("app.checkIframeEmbeddable", { url: i }),
-    request: (i, a) => t.call("network.request", {
+    E.delete(i);
+  }), V = {
+    fetch: (i) => e.call("network.fetch", { url: i }),
+    fetchAsDataUrl: (i) => e.call("network.fetchAsDataUrl", { url: i }),
+    checkIframeEmbeddable: (i) => e.call("app.checkIframeEmbeddable", { url: i }),
+    request: (i, a) => e.call("network.request", {
       url: i,
       method: a?.method ?? "GET",
       headers: a?.headers,
       body: a?.body
     })
-  }, O = {
-    get: (i) => t.call("storage.get", { key: i }),
-    set: (i, a) => t.call("storage.set", { key: i, value: a }),
-    remove: (i) => t.call("storage.remove", { key: i })
-  }, M = /* @__PURE__ */ new Map();
-  let _ = null;
-  const W = {
-    playHls: (i) => t.call("media.playHls", { url: i }),
-    stop: () => t.call("media.stop"),
-    setVolume: (i) => t.call("media.setVolume", { volume: i }),
-    setMuted: (i) => t.call("media.setMuted", { muted: i }),
+  }, B = {
+    get: (i) => e.call("storage.get", { key: i }),
+    set: (i, a) => e.call("storage.set", { key: i, value: a }),
+    remove: (i) => e.call("storage.remove", { key: i })
+  }, I = /* @__PURE__ */ new Map();
+  let D = null;
+  const G = {
+    playHls: (i) => e.call("media.playHls", { url: i }),
+    stop: () => e.call("media.stop"),
+    setVolume: (i) => e.call("media.setVolume", { volume: i }),
+    setMuted: (i) => e.call("media.setMuted", { muted: i }),
     on: (i, a) => {
-      let l = M.get(i);
-      return l || (l = /* @__PURE__ */ new Set(), M.set(i, l)), l.add(a), _ ??= t.subscribe("media-event", (p) => {
-        const { eventName: y, detail: R } = p, v = M.get(y);
-        if (v)
-          for (const I of [...v])
-            I(R);
+      let l = I.get(i);
+      return l || (l = /* @__PURE__ */ new Set(), I.set(i, l)), l.add(a), D ??= e.subscribe("media-event", (d) => {
+        const { eventName: f, detail: R } = d, p = I.get(f);
+        if (p)
+          for (const S of [...p])
+            S(R);
       }), () => {
         l?.delete(a);
       };
     }
-  }, $ = {
-    listDevices: (i) => t.call("audio.listDevices", { vendor: i }),
-    setVolume: (i, a, l) => t.call("audio.setVolume", { vendor: i, deviceId: a, volumePercent: l }),
-    setMuted: (i, a, l) => t.call("audio.setMuted", { vendor: i, deviceId: a, muted: l })
+  }, K = {
+    listDevices: (i) => e.call("audio.listDevices", { vendor: i }),
+    setVolume: (i, a, l) => e.call("audio.setVolume", { vendor: i, deviceId: a, volumePercent: l }),
+    setMuted: (i, a, l) => e.call("audio.setMuted", { vendor: i, deviceId: a, muted: l })
   };
-  let P = null, S = null;
-  const V = {
-    subscribe: (i, a) => (S = a, P ??= t.subscribe("metrics-update", (l) => {
-      S?.(l);
-    }), t.call("metrics.subscribe", { intervalMs: i }), () => {
-      S = null, t.call("metrics.unsubscribe").catch(() => {
+  let L = null, y = null;
+  const Z = {
+    subscribe: (i, a) => (y = a, L ??= e.subscribe("metrics-update", (l) => {
+      y?.(l);
+    }), e.call("metrics.subscribe", { intervalMs: i }), () => {
+      y = null, e.call("metrics.unsubscribe").catch(() => {
       });
     })
-  }, B = {
-    has: (i) => u.includes(i),
+  }, J = {
+    has: (i) => m.includes(i),
     get requested() {
-      return f;
+      return w;
     }
-  }, G = {
-    setLoading: (i) => t.emit("app.setLoading", { loading: i }),
-    focusView: () => t.call("app.focusView"),
-    setRequireFocus: (i) => t.call("app.setRequireFocus", { required: i }),
-    isViewFocused: () => t.call("app.isViewFocused"),
-    switchView: (i) => t.call("app.switchView", { viewNumber: i })
-  }, K = {
-    query: (i) => new ce(t, i)
-  }, Z = {
-    resolve: (i) => z(c, i)
-  }, k = () => {
-    if (d = !1, !s || h)
+  }, X = {
+    setLoading: (i) => e.emit("app.setLoading", { loading: i }),
+    focusView: () => e.call("app.focusView"),
+    setRequireFocus: (i) => e.call("app.setRequireFocus", { required: i }),
+    isViewFocused: () => e.call("app.isViewFocused"),
+    switchView: (i) => e.call("app.switchView", { viewNumber: i })
+  }, Q = {
+    query: (i) => new fe(e, i)
+  }, Y = {
+    resolve: (i) => $(c, i)
+  }, A = () => {
+    if (u = !1, !s || g)
       return;
-    const i = oe(s, n), a = L(se(e.template, i), c), l = L(e.styles, c);
-    t.emit("render", { html: a, styles: l }), s.afterRender?.();
-  }, J = () => {
-    d || h || (d = !0, queueMicrotask(() => {
-      !h && d && k();
+    const i = he(s, n), a = j(ae(t.template, i), c), l = j(t.styles, c);
+    e.emit("render", { html: a, styles: l }), s.afterRender?.();
+  }, ee = () => {
+    u || g || (u = !0, queueMicrotask(() => {
+      !g && u && A();
     }));
   };
-  t.subscribe("init", (i) => {
+  e.subscribe("init", (i) => {
     const a = i;
-    n = a.payload ?? {}, o = a.config ?? {}, c = a.assetsBaseUrl ?? "", u = a.grantedPermissions ?? [], f = a.requestedPermissions ?? [], s = new r(), s._attach({
-      dom: K,
-      assets: Z,
-      network: H,
-      media: W,
-      audio: $,
-      metrics: V,
-      storage: O,
-      permissions: B,
-      app: G,
+    n = a.payload ?? {}, o = a.config ?? {}, c = a.assetsBaseUrl ?? "", m = a.grantedPermissions ?? [], w = a.requestedPermissions ?? [], s = new r(), s._attach({
+      dom: Q,
+      assets: Y,
+      network: V,
+      media: G,
+      audio: K,
+      metrics: Z,
+      storage: B,
+      permissions: J,
+      app: X,
       getConfig: () => o,
       getPayload: () => n,
-      onRegister: E,
-      onResizeRegister: j
-    }), b = ae(s, J), s.onInit?.(), k();
-  }), t.subscribe("payload-update", (i) => {
+      onRegister: H,
+      onResizeRegister: O
+    }), F = de(s, ee), s.onInit?.(), A();
+  }), e.subscribe("payload-update", (i) => {
     const a = i;
-    n = a.payload ?? {}, o = a.config ?? {}, s?.onUpdate?.(n), k();
-  }), t.subscribe("destroy", () => {
-    h = !0, d = !1, b(), x?.(), F?.(), _?.(), P?.(), S && (S = null, t.call("metrics.unsubscribe").catch(() => {
+    n = a.payload ?? {}, o = a.config ?? {}, s?.onUpdate?.(n), A();
+  }), e.subscribe("destroy", () => {
+    g = !0, u = !1, F(), P?.(), _?.(), D?.(), L?.(), y && (y = null, e.call("metrics.unsubscribe").catch(() => {
     })), s?.onDestroy?.();
-  }), t.emit("ready");
+  }), e.emit("ready");
+}, ge = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }, q = (r) => r.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (t, e) => {
+  if (e[0] !== "#")
+    return ge[e.toLowerCase()] ?? t;
+  const s = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+  return s > 0 && s <= 1114111 ? String.fromCodePoint(s) : t;
+}), b = (r, t) => (r.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}\\s*>`, "i"))?.[1] ?? "").split(/(<!\[CDATA\[[\s\S]*?\]\]>)/).map((s) => s.startsWith("<![CDATA[") ? s.slice(9, -3) : q(s)).join("").trim(), T = (r, t) => q(r.match(new RegExp(`\\s${t}\\s*=\\s*(["'])([\\s\\S]*?)\\1`, "i"))?.[2] ?? "").trim(), C = (r, t, e) => {
+  for (const [s] of r.matchAll(new RegExp(`<(?:\\w+:)?${t}\\s[^>]*>`, "gi"))) {
+    const n = T(s, e);
+    if (n)
+      return n;
+  }
+  return "";
+}, ye = (r, t) => {
+  const e = r.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""), s = [...e.matchAll(/<enclosure\s[^>]*>/gi)].map(([n]) => n).find((n) => T(n, "type").toLowerCase().startsWith("image/"));
+  return C(e, "content", "url") || C(e, "thumbnail", "url") || C(e, "image", "href") || (s ? T(s, "url") : "") || (t.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? "");
+}, ve = (r) => {
+  const t = /<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi, e = b(r.replace(t, "").match(/<image(?:\s[^>]*)?>[\s\S]*?<\/image\s*>/i)?.[0] ?? "", "url");
+  return (r.match(t) ?? []).map((s) => {
+    const n = b(s, "description");
+    return {
+      title: b(s, "title"),
+      link: b(s, "link"),
+      description: n,
+      pubDate: b(s, "pubDate"),
+      imageUrl: ye(s, n) || e
+    };
+  });
 };
-let ue = class extends de {
+let be = class extends me {
   constructor() {
-    super(), this.refreshTimerId = null, this.lastAppliedUrl = "", this.lastAppliedInterval = 0, this.lastAppliedMaxItems = 5, this.lastAppliedSkipItems = 0, this.effectiveInterval = 0, this.effectiveMaxItems = 5, this.effectiveSkipItems = 0, this.shadows = w(!1), this.alignment = w("left"), this.feedEntriesState = w([]), this.errorMessageState = w(null), this.fetchingState = w(!1), this.feedEntries = this.feedEntriesState, this.errorMessage = this.errorMessageState, this.fetching = this.fetchingState;
+    super(), this.refreshTimerId = null, this.lastAppliedUrl = "", this.lastAppliedInterval = 0, this.lastAppliedMaxItems = 5, this.lastAppliedSkipItems = 0, this.effectiveInterval = 0, this.effectiveMaxItems = 5, this.effectiveSkipItems = 0, this.shadows = v(!1), this.alignment = v("left"), this.feedEntriesState = v([]), this.errorMessageState = v(null), this.fetchingState = v(!1), this.feedEntries = this.feedEntriesState, this.errorMessage = this.errorMessageState, this.fetching = this.fetchingState;
   }
   onInit() {
     this.applyInputs();
@@ -440,29 +467,29 @@ let ue = class extends de {
   alignmentClass() {
     return `align-${this.alignment()}`;
   }
-  getConfig(e, t) {
-    return this.config[e] ?? t;
+  getConfig(t, e) {
+    return this.config[t] ?? e;
   }
   applyInputs() {
-    const e = String(this.getConfig("url", "") ?? "").trim(), t = Number(this.getConfig("refreshInterval", 0)), s = Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0, n = Number(this.getConfig("maxItems", 5)), o = Number.isFinite(n) ? Math.max(1, Math.min(5, Math.floor(n))) : 5, c = Number(this.getConfig("skipItems", 0)), u = Number.isFinite(c) ? Math.max(0, Math.floor(c)) : 0, f = !!this.getConfig("shadow", !1), d = String(this.getConfig("alignment", "left"));
-    this.shadows.set(f), this.alignment.set(d), (e !== this.lastAppliedUrl || s !== this.lastAppliedInterval || o !== this.lastAppliedMaxItems || u !== this.lastAppliedSkipItems) && (this.lastAppliedUrl = e, this.lastAppliedInterval = s, this.lastAppliedMaxItems = o, this.lastAppliedSkipItems = u, this.effectiveInterval = s, this.effectiveMaxItems = o, this.effectiveSkipItems = u, this.configureRefreshTimer(), this.fetchFeed());
+    const t = String(this.getConfig("url", "") ?? "").trim(), e = Number(this.getConfig("refreshInterval", 0)), s = Number.isFinite(e) ? Math.max(0, Math.floor(e)) : 0, n = Number(this.getConfig("maxItems", 5)), o = Number.isFinite(n) ? Math.max(1, Math.min(5, Math.floor(n))) : 5, c = Number(this.getConfig("skipItems", 0)), m = Number.isFinite(c) ? Math.max(0, Math.floor(c)) : 0, w = !!this.getConfig("shadow", !1), u = String(this.getConfig("alignment", "left"));
+    this.shadows.set(w), this.alignment.set(u), (t !== this.lastAppliedUrl || s !== this.lastAppliedInterval || o !== this.lastAppliedMaxItems || m !== this.lastAppliedSkipItems) && (this.lastAppliedUrl = t, this.lastAppliedInterval = s, this.lastAppliedMaxItems = o, this.lastAppliedSkipItems = m, this.effectiveInterval = s, this.effectiveMaxItems = o, this.effectiveSkipItems = m, this.configureRefreshTimer(), this.fetchFeed());
   }
   configureRefreshTimer() {
     if (this.refreshTimerId && (clearInterval(this.refreshTimerId), this.refreshTimerId = null), this.effectiveInterval <= 0)
       return;
-    const e = this.effectiveInterval * 6e4;
+    const t = this.effectiveInterval * 6e4;
     this.refreshTimerId = setInterval(() => {
       this.fetchFeed();
-    }, e);
+    }, t);
   }
   async fetchFeed() {
-    const e = this.lastAppliedUrl, t = this.feedEntries().length > 0;
-    if (!e) {
+    const t = this.lastAppliedUrl, e = this.feedEntries().length > 0;
+    if (!t) {
       this.updateEntries([]), this.errorMessageState.set("No RSS URL provided");
       return;
     }
     try {
-      new URL(e);
+      new URL(t);
     } catch {
       this.updateEntries([]), this.errorMessageState.set("Invalid RSS URL");
       return;
@@ -471,155 +498,136 @@ let ue = class extends de {
       this.updateEntries([]), this.errorMessageState.set("Enable network access in widget settings.");
       return;
     }
-    t || (this.fetchingState.set(!0), this.app.setLoading(!0)), this.errorMessageState.set(null);
+    e || (this.fetchingState.set(!0), this.app.setLoading(!0)), this.errorMessageState.set(null);
     try {
-      const s = await this.network.fetch(e), o = new DOMParser().parseFromString(s, "text/xml"), c = o.querySelector("channel > image > url")?.textContent?.trim() ?? "", u = o.querySelectorAll("item"), f = Array.from(u).map((d) => {
-        const h = d.querySelector("title")?.textContent || "", b = d.querySelector("link")?.textContent || "", m = d.querySelector("description")?.textContent || "", x = d.querySelector("pubDate")?.textContent || "", E = this.extractItemImageUrl(d, m) || c;
-        return { title: h, link: b, description: m, pubDate: x, imageUrl: E };
-      }).slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
-      this.updateEntries(f);
+      const s = await this.network.fetch(t), n = ve(s).slice(this.effectiveSkipItems, this.effectiveSkipItems + this.effectiveMaxItems);
+      this.updateEntries(n);
     } catch (s) {
-      this.logFeedFetchError(e, s), t || (this.updateEntries([]), this.errorMessageState.set(this.buildUserFacingFetchError(s)));
+      this.logFeedFetchError(t, s), e || (this.updateEntries([]), this.errorMessageState.set(this.buildUserFacingFetchError(s)));
     } finally {
       this.fetchingState.set(!1), this.app.setLoading(!1);
     }
   }
-  updateEntries(e) {
-    this.areEntriesEqual(this.feedEntries(), e) || this.feedEntriesState.set(e);
+  updateEntries(t) {
+    this.areEntriesEqual(this.feedEntries(), t) || this.feedEntriesState.set(t);
   }
-  areEntriesEqual(e, t) {
-    if (e.length !== t.length)
+  areEntriesEqual(t, e) {
+    if (t.length !== e.length)
       return !1;
-    for (let s = 0; s < e.length; s += 1) {
-      const n = e[s], o = t[s];
+    for (let s = 0; s < t.length; s += 1) {
+      const n = t[s], o = e[s];
       if (n.title !== o.title || n.link !== o.link || n.description !== o.description || n.pubDate !== o.pubDate || n.imageUrl !== o.imageUrl)
         return !1;
     }
     return !0;
   }
-  logFeedFetchError(e, t) {
-    const s = t && typeof t == "object" ? Object.getOwnPropertyNames(t) : [];
-    if (t instanceof Error) {
+  logFeedFetchError(t, e) {
+    const s = e && typeof e == "object" ? Object.getOwnPropertyNames(e) : [];
+    if (e instanceof Error) {
       console.error("Failed to fetch RSS feed", {
-        url: e,
-        message: t.message,
-        name: t.name,
-        stack: t.stack,
+        url: t,
+        message: e.message,
+        name: e.name,
+        stack: e.stack,
         ownProps: s,
-        raw: t
+        raw: e
       });
       return;
     }
     console.error("Failed to fetch RSS feed", {
-      url: e,
+      url: t,
       ownProps: s,
-      error: t
+      error: e
     });
   }
-  buildUserFacingFetchError(e) {
-    const t = "Failed to fetch RSS feed", s = e instanceof Error ? e.message : typeof e == "string" ? e : "";
+  buildUserFacingFetchError(t) {
+    const e = "Failed to fetch RSS feed", s = t instanceof Error ? t.message : typeof t == "string" ? t : "";
     if (!s)
-      return t;
+      return e;
     const n = s.match(/\((\d{3}\s+[^)]+)\)/);
     if (n?.[1])
-      return `${t} (${n[1].trim()})`;
+      return `${e} (${n[1].trim()})`;
     const o = s.match(/\bHTTP\s+(\d{3}(?:\s+[A-Za-z][A-Za-z\s-]*)?)/i);
-    return o?.[1] ? `${t} (${o[1].trim()})` : t;
-  }
-  extractItemImageUrl(e, t) {
-    const n = e.querySelector("media\\:content[url], content[url]")?.getAttribute("url")?.trim();
-    if (n)
-      return n;
-    const c = e.querySelector("media\\:thumbnail[url], thumbnail[url]")?.getAttribute("url")?.trim();
-    if (c)
-      return c;
-    const f = e.querySelector("itunes\\:image[href], image[href]")?.getAttribute("href")?.trim();
-    if (f)
-      return f;
-    const d = e.querySelector("enclosure[url][type]"), h = d?.getAttribute("url")?.trim() ?? "", b = d?.getAttribute("type")?.toLowerCase() ?? "";
-    if (h && b.startsWith("image/"))
-      return h;
-    const m = t.match(/<img[^>]+src=["']([^"']+)["']/i);
-    return m?.[1] ? m[1] : "";
+    return o?.[1] ? `${e} (${o[1].trim()})` : e;
   }
 };
-const g = (r, e) => e in r ? r : globalThis, fe = [
+const h = (r, t) => t in r ? r : globalThis, we = [
   { type: "text", value: '<div class="rss ' },
-  { type: "expr", source: "feedClass()", run: (r) => g(r, "feedClass").feedClass() },
+  { type: "expr", source: "feedClass()", run: (r) => h(r, "feedClass").feedClass() },
   { type: "text", value: " " },
-  { type: "expr", source: "alignmentClass()", run: (r) => g(r, "alignmentClass").alignmentClass() },
-  { type: "text", value: `">
+  { type: "expr", source: "alignmentClass()", run: (r) => h(r, "alignmentClass").alignmentClass() },
+  { type: "text", value: `">\r
   ` },
-  { type: "if", source: "showEntries()", run: (r) => g(r, "showEntries").showEntries(), children: [
-    { type: "text", value: `
+  { type: "if", source: "showEntries()", run: (r) => h(r, "showEntries").showEntries(), children: [
+    { type: "text", value: `\r
     ` },
-    { type: "each", source: "entries()", run: (r) => g(r, "entries").entries(), children: [
-      { type: "text", value: `
-      <div class="feed-item">
+    { type: "each", source: "entries()", run: (r) => h(r, "entries").entries(), children: [
+      { type: "text", value: `\r
+      <div class="feed-item">\r
         ` },
       { type: "if", source: "this.imageUrl", run: (r) => r.__item.imageUrl, children: [
-        { type: "text", value: `
-          <div class="image">
+        { type: "text", value: `\r
+          <div class="image">\r
             <img src="` },
         { type: "expr", source: "this.imageUrl", run: (r) => r.__item.imageUrl },
-        { type: "text", value: `" alt="Feed Image">
-          </div>
+        { type: "text", value: `" alt="Feed Image">\r
+          </div>\r
         ` }
       ] },
-      { type: "text", value: `
+      { type: "text", value: `\r
         <div class="item ` },
       { type: "if", source: "this.imageUrl", run: (r) => r.__item.imageUrl, children: [
         { type: "text", value: "has-image" }
       ] },
-      { type: "text", value: `">
+      { type: "text", value: `">\r
           <div class="title ` },
-      { type: "if", source: "shadowsEnabled()", run: (r) => g(r, "shadowsEnabled").shadowsEnabled(), children: [
+      { type: "if", source: "shadowsEnabled()", run: (r) => h(r, "shadowsEnabled").shadowsEnabled(), children: [
         { type: "text", value: "shadows" }
       ] },
       { type: "text", value: '">' },
       { type: "expr", source: "this.title", run: (r) => r.__item.title },
-      { type: "text", value: `</div>
-        </div>
-      </div>
+      { type: "text", value: `</div>\r
+        </div>\r
+      </div>\r
     ` }
     ] },
-    { type: "text", value: `
+    { type: "text", value: `\r
   ` }
   ] },
-  { type: "text", value: `
-
+  { type: "text", value: `\r
+\r
   ` },
-  { type: "if", source: "showFetchingState()", run: (r) => g(r, "showFetchingState").showFetchingState(), children: [
-    { type: "text", value: `
-    <div class="status-view">
-      <div class="icon spinner">
-        <i class="fas fa-rss"></i>
-      </div>
-      <div class="message">Loading feed...</div>
-    </div>
+  { type: "if", source: "showFetchingState()", run: (r) => h(r, "showFetchingState").showFetchingState(), children: [
+    { type: "text", value: `\r
+    <div class="status-view">\r
+      <div class="icon spinner">\r
+        <i class="fas fa-rss"></i>\r
+      </div>\r
+      <div class="message">Loading feed...</div>\r
+    </div>\r
   ` }
   ] },
-  { type: "text", value: `
-
+  { type: "text", value: `\r
+\r
   ` },
-  { type: "if", source: "showErrorState()", run: (r) => g(r, "showErrorState").showErrorState(), children: [
-    { type: "text", value: `
-    <div class="status-view">
-      <div class="icon">
-        <i class="fas fa-rss"></i>
-      </div>
+  { type: "if", source: "showErrorState()", run: (r) => h(r, "showErrorState").showErrorState(), children: [
+    { type: "text", value: `\r
+    <div class="status-view">\r
+      <div class="icon">\r
+        <i class="fas fa-rss"></i>\r
+      </div>\r
       <div class="message">` },
-    { type: "expr", source: "errorMessage()", run: (r) => g(r, "errorMessage").errorMessage() },
-    { type: "text", value: `</div>
-    </div>
+    { type: "expr", source: "errorMessage()", run: (r) => h(r, "errorMessage").errorMessage() },
+    { type: "text", value: `</div>\r
+    </div>\r
   ` }
   ] },
-  { type: "text", value: `
-</div>
+  { type: "text", value: `\r
+</div>\r
 ` }
-], me = ".rss{display:flex;flex-direction:column;align-items:stretch;justify-content:center;width:100%;height:100%;color:var(--color-text);overflow:hidden;font-size:clamp(.5em,var(--host-width) / 35,1em)}.rss.feed-items-1 .feed-item{height:100%}.rss.feed-items-2 .feed-item{height:50%}.rss.feed-items-3 .feed-item{height:33%}.rss.feed-items-4 .feed-item{height:25%}.rss.feed-items-5 .feed-item{height:20%}.rss .feed-item{display:flex;gap:.5em;padding:.25em;min-height:0;overflow:hidden}.rss.align-right .feed-item{flex-direction:row-reverse}.rss .image{--forced-item-width: calc(var(--host-width, 300px) / 5);width:var(--forced-item-width);min-width:var(--forced-item-width);max-width:var(--forced-item-width);border-radius:.25em;overflow:hidden;border:max(.15em,5px) solid rgba(255,255,255,.12)}.rss .image img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}.rss .item{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden}.rss.align-right .item{justify-content:flex-end}.rss .title{font-size:clamp(1em,var(--host-width) / 25,1em);line-height:1.1em;width:100%;overflow:hidden;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left}.rss.align-right .title{text-align:right}.rss .shadows{filter:drop-shadow(-1px 1px 1px #000000)}.rss .status-view{display:flex;width:100%;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:.5em;text-align:center}.rss .icon{font-size:clamp(2rem,var(--host-width, 300px) / 8,4rem);opacity:.8}.rss .spinner{animation:rss-spin 1.2s linear infinite}.rss .message{max-width:90%;font-size:1rem;line-height:1.3}@keyframes rss-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}", N = he(ue, { template: fe, styles: me }), pe = N, be = { DisplayDuckWidget: N, Widget: pe };
+], Se = ".rss{display:flex;flex-direction:column;align-items:stretch;justify-content:center;width:100%;height:100%;color:var(--color-text);overflow:hidden;font-size:clamp(.5em,var(--host-width) / 35,1em)}.rss.feed-items-1 .feed-item{height:100%}.rss.feed-items-2 .feed-item{height:50%}.rss.feed-items-3 .feed-item{height:33%}.rss.feed-items-4 .feed-item{height:25%}.rss.feed-items-5 .feed-item{height:20%}.rss .feed-item{display:flex;gap:.5em;padding:.25em;min-height:0;overflow:hidden}.rss.align-right .feed-item{flex-direction:row-reverse}.rss .image{--forced-item-width: calc(var(--host-width, 300px) / 5);width:var(--forced-item-width);min-width:var(--forced-item-width);max-width:var(--forced-item-width);border-radius:.25em;overflow:hidden;border:max(.15em,5px) solid rgba(255,255,255,.12)}.rss .image img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}.rss .item{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden}.rss.align-right .item{justify-content:flex-end}.rss .title{font-size:clamp(1em,var(--host-width) / 25,1em);line-height:1.1em;width:100%;overflow:hidden;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left}.rss.align-right .title{text-align:right}.rss .shadows{filter:drop-shadow(-1px 1px 1px #000000)}.rss .status-view{display:flex;width:100%;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:.5em;text-align:center}.rss .icon{font-size:clamp(2rem,var(--host-width, 300px) / 8,4rem);opacity:.8}.rss .spinner{animation:rss-spin 1.2s linear infinite}.rss .message{max-width:90%;font-size:1rem;line-height:1.3}@keyframes rss-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}", W = pe(be, { template: we, styles: Se }), xe = W, Ae = { DisplayDuckWidget: W, Widget: xe };
 export {
-  N as DisplayDuckWidget,
-  pe as Widget,
-  be as default
+  W as DisplayDuckWidget,
+  xe as Widget,
+  Ae as default
 };
